@@ -1,0 +1,1135 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Selamat Ulang Tahun, Vannes! ✨</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #e11d74;
+      --primary-light: #ff5fa2;
+      --accent: #6c63ff;
+      --text-dark: #2a2138;
+      --text-muted: #675977;
+      --card-bg: rgba(255, 255, 255, 0.92);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      min-height: 100vh;
+      min-height: 100dvh;
+      font-family: 'Plus Jakarta Sans', 'Segoe UI', sans-serif;
+      color: var(--text-dark);
+      overflow: hidden;
+      background: linear-gradient(-45deg, #1f1b4d, #4c2c69, #a34873, #df7a93);
+      background-size: 400% 400%;
+      animation: gradientBG 14s ease infinite;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      position: relative;
+    }
+
+    @keyframes gradientBG {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* Partikel bokeh & hati lembut di latar belakang */
+    .ambient-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    .floating-dot {
+      position: absolute;
+      bottom: -40px;
+      color: rgba(255, 230, 240, 0.45);
+      user-select: none;
+      animation: floatUp linear infinite;
+    }
+
+    @keyframes floatUp {
+      0% {
+        transform: translateY(0) scale(0.7) rotate(0deg);
+        opacity: 0;
+      }
+      15% { opacity: 0.85; }
+      85% { opacity: 0.5; }
+      100% {
+        transform: translateY(-115vh) scale(1.15) rotate(25deg);
+        opacity: 0;
+      }
+    }
+
+    /* Canvas konfeti */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 50;
+    }
+
+    /* Tombol Musik Mengambang */
+    .music-pill {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      color: #fff;
+      padding: 8px 14px 8px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+      transition: transform 0.2s, background 0.2s;
+    }
+
+    .music-pill:hover {
+      background: rgba(255, 255, 255, 0.3);
+      transform: scale(1.03);
+    }
+
+    .vinyl {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fff 18%, #e11d74 20%, #2a2138 55%, #111 100%);
+      border: 1.5px solid rgba(255, 255, 255, 0.7);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .music-pill.playing .vinyl {
+      animation: spin 3s linear infinite;
+    }
+
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* Bingkai Utama Kartu Multi-Slide */
+    .app-card {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 520px;
+      height: min(84vh, 690px);
+      height: min(84dvh, 690px);
+      background: var(--card-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-radius: 28px;
+      box-shadow: 0 24px 60px rgba(15, 8, 30, 0.38);
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      margin-top: 18px;
+    }
+
+    /* Progress Bar Atas */
+    .progress-bar-wrap {
+      width: 100%;
+      height: 5px;
+      background: rgba(225, 29, 116, 0.12);
+      flex-shrink: 0;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 20%;
+      background: linear-gradient(90deg, var(--accent), var(--primary-light));
+      border-radius: 0 99px 99px 0;
+      transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Jalur Geser Slide Utama */
+    .slides-viewport {
+      flex: 1;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .slides-track {
+      display: flex;
+      height: 100%;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .slide {
+      min-width: 100%;
+      height: 100%;
+      padding: 28px 26px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(225, 29, 116, 0.25) transparent;
+    }
+
+    .slide.align-top {
+      justify-content: flex-start;
+    }
+
+    /* Animasi elemen masuk tiap pindah slide */
+    .anim-item {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .slide.active .anim-item {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .slide.active .delay-1 { transition-delay: 0.12s; }
+    .slide.active .delay-2 { transition-delay: 0.24s; }
+    .slide.active .delay-3 { transition-delay: 0.36s; }
+    .slide.active .delay-4 { transition-delay: 0.48s; }
+
+    /* Tipografi */
+    .badge {
+      display: inline-block;
+      background: linear-gradient(90deg, rgba(108, 99, 255, 0.12), rgba(225, 29, 116, 0.12));
+      color: var(--primary);
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    h1, h2 {
+      font-family: 'Playfair Display', Georgia, serif;
+      color: var(--text-dark);
+      line-height: 1.25;
+    }
+
+    h1 {
+      font-size: clamp(1.8rem, 5vw, 2.3rem);
+      margin-bottom: 12px;
+    }
+
+    h2 {
+      font-size: clamp(1.45rem, 4.2vw, 1.75rem);
+      margin-bottom: 10px;
+    }
+
+    .subtitle {
+      font-size: 0.96rem;
+      line-height: 1.65;
+      color: var(--text-muted);
+      max-width: 390px;
+    }
+
+    .cover-emoji {
+      font-size: 3.4rem;
+      margin-bottom: 14px;
+      display: inline-block;
+      animation: gentleBounce 2.6s ease-in-out infinite;
+    }
+
+    @keyframes gentleBounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-9px); }
+    }
+
+    /* Tombol Utama */
+    .btn-primary {
+      margin-top: 24px;
+      border: none;
+      background: linear-gradient(135deg, var(--primary), var(--primary-light));
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.98rem;
+      font-weight: 700;
+      padding: 13px 28px;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(225, 29, 116, 0.35);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 14px 28px rgba(225, 29, 116, 0.42);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.97);
+    }
+
+    /* Slide 2: Surat */
+    .letter-box {
+      width: 100%;
+      background: #fff9fb;
+      border: 1.5px solid #f7d6e4;
+      border-radius: 18px;
+      padding: 20px 20px 18px;
+      text-align: left;
+      font-size: 0.93rem;
+      line-height: 1.7;
+      color: #3d314a;
+      box-shadow: inset 0 2px 10px rgba(225, 29, 116, 0.04);
+      margin-top: 6px;
+    }
+
+    .letter-box p + p {
+      margin-top: 12px;
+    }
+
+    .signature {
+      margin-top: 14px;
+      text-align: right;
+      font-family: 'Playfair Display', Georgia, serif;
+      font-style: italic;
+      font-size: 1.05rem;
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    /* Slide 3: Galeri Foto Geser (Carousel) */
+    .carousel-wrapper {
+      width: 100%;
+      margin-top: 8px;
+      position: relative;
+    }
+
+    .carousel-viewport {
+      width: 100%;
+      overflow: hidden;
+      border-radius: 20px;
+      background: #fff;
+      padding: 10px 10px 14px;
+      box-shadow: 0 12px 28px rgba(42, 33, 56, 0.14);
+      border: 1px solid #f1e6f3;
+      touch-action: pan-y;
+    }
+
+    .carousel-track {
+      display: flex;
+      transition: transform 0.55s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+
+    .photo-item {
+      min-width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 0 2px;
+    }
+
+    .photo-item img {
+      width: 100%;
+      height: clamp(220px, 37vh, 300px);
+      object-fit: cover;
+      object-position: center 25%;
+      border-radius: 13px;
+      display: block;
+      background: #f8e8f0;
+    }
+
+    .photo-caption {
+      margin-top: 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-dark);
+      line-height: 1.4;
+      padding: 0 8px;
+    }
+
+    .photo-date {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .carousel-controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .circle-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1.5px solid #eccce0;
+      background: #fff;
+      color: var(--primary);
+      font-size: 1.15rem;
+      font-weight: bold;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.06);
+    }
+
+    .circle-btn:hover {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .photo-dots {
+      display: flex;
+      gap: 7px;
+      align-items: center;
+    }
+
+    .photo-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 99px;
+      background: #decce1;
+      border: none;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .photo-dot.active {
+      width: 22px;
+      background: var(--primary);
+    }
+
+    .swipe-hint {
+      font-size: 0.75rem;
+      color: #8c7b9e;
+      margin-top: 8px;
+    }
+
+    /* Slide 4: Alasan / Harapan */
+    .wish-grid {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      margin-top: 10px;
+      text-align: left;
+    }
+
+    .wish-card {
+      background: #fff;
+      border: 1px solid #f0e3f2;
+      border-radius: 16px;
+      padding: 13px 16px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      box-shadow: 0 6px 16px rgba(42, 33, 56, 0.05);
+    }
+
+    .wish-icon {
+      font-size: 1.4rem;
+      line-height: 1;
+      margin-top: 2px;
+      flex-shrink: 0;
+    }
+
+    .wish-card strong {
+      display: block;
+      font-size: 0.92rem;
+      color: var(--text-dark);
+      margin-bottom: 2px;
+    }
+
+    .wish-card span {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    /* Slide 5: Kue & Lilin Interaktif */
+    .cake-wrap {
+      position: relative;
+      width: 150px;
+      height: 135px;
+      margin: 12px auto 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+    }
+
+    .candle {
+      position: relative;
+      width: 14px;
+      height: 36px;
+      background: repeating-linear-gradient(
+        -45deg,
+        #ff6b9d,
+        #ff6b9d 6px,
+        #fff 6px,
+        #fff 12px
+      );
+      border-radius: 4px 4px 0 0;
+      z-index: 3;
+    }
+
+    .flame {
+      position: absolute;
+      top: -26px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 16px;
+      height: 24px;
+      background: radial-gradient(circle at 50% 70%, #fff8b0 0%, #ffb703 55%, #fb5607 100%);
+      border-radius: 50% 50% 50% 50% / 65% 65% 35% 35%;
+      box-shadow: 0 0 18px #ffb703, 0 0 32px rgba(251, 86, 7, 0.55);
+      animation: flicker 0.18s infinite alternate;
+      transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+
+    .flame.extinguished {
+      opacity: 0;
+      transform: translateX(-50%) scale(0.2);
+      animation: none;
+    }
+
+    .smoke {
+      position: absolute;
+      top: -22px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 1.1rem;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .smoke.show {
+      animation: smokeRise 1.6s ease forwards;
+    }
+
+    @keyframes flicker {
+      from { transform: translateX(-50%) rotate(-3deg) scale(1); }
+      to { transform: translateX(-50%) rotate(3deg) scale(1.06); }
+    }
+
+    @keyframes smokeRise {
+      0% { opacity: 0.9; transform: translate(-50%, 0) scale(0.8); }
+      100% { opacity: 0; transform: translate(-50%, -32px) scale(1.4); }
+    }
+
+    .cake-top {
+      width: 112px;
+      height: 32px;
+      background: linear-gradient(180deg, #ff9ebb, #ff7096);
+      border-radius: 12px 12px 4px 4px;
+      position: relative;
+      z-index: 2;
+      box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.06);
+    }
+
+    .cake-top::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 11px;
+      background: #fff5f8;
+      border-radius: 12px 12px 8px 8px;
+    }
+
+    .cake-bottom {
+      width: 140px;
+      height: 44px;
+      background: linear-gradient(180deg, #ffd6e0, #f4a5bd);
+      border-radius: 8px 8px 14px 14px;
+      position: relative;
+      z-index: 1;
+      border-top: 3px solid #fff;
+    }
+
+    .cake-plate {
+      width: 164px;
+      height: 10px;
+      background: #e9e4ee;
+      border-radius: 999px;
+      box-shadow: 0 5px 12px rgba(0, 0, 0, 0.12);
+    }
+
+    /* Bar Navigasi Bawah */
+    .nav-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 13px 20px;
+      border-top: 1px solid rgba(225, 29, 116, 0.1);
+      background: rgba(255, 255, 255, 0.72);
+      flex-shrink: 0;
+    }
+
+    .nav-btn {
+      border: none;
+      background: #f5ebf3;
+      color: var(--primary);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 9px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .nav-btn:hover:not(:disabled) {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .nav-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .slide-dots {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .slide-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 99px;
+      border: none;
+      background: #d8c7dc;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .slide-dot.active {
+      width: 24px;
+      background: linear-gradient(90deg, var(--accent), var(--primary));
+    }
+
+    /* Responsif HP kecil */
+    @media (max-width: 400px) {
+      .slide { padding: 22px 18px 16px; }
+      .nav-bar { padding: 11px 14px; }
+      .nav-btn { padding: 8px 12px; font-size: 0.8rem; }
+      .music-pill span.label { display: none; }
+      .music-pill { padding: 7px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Latar Partikel Melayang -->
+  <div class="ambient-layer" id="ambientLayer"></div>
+
+  <!-- Canvas Efek Konfeti -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Lagu Backsound Coming Up Roses -->
+  <audio id="bgMusic" loop preload="auto">
+    <source src="coming-up-roses.mp3" type="audio/mpeg">
+  </audio>
+
+  <!-- Tombol Putar / Jeda Lagu -->
+  <button class="music-pill" id="musicBtn" type="button" onclick="toggleMusic()" aria-label="Putar atau jeda musik">
+    <span class="vinyl"></span>
+    <span class="label" id="musicLabel">Coming Up Roses</span>
+  </button>
+
+  <!-- Kartu Utama Multi-Slide -->
+  <main class="app-card" id="appCard">
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" id="progressBar"></div>
+    </div>
+
+    <div class="slides-viewport" id="slidesViewport">
+      <div class="slides-track" id="slidesTrack">
+
+        <!-- SLIDE 1: PEMBUKA -->
+        <section class="slide active">
+          <div class="anim-item">
+            <span class="badge">Special Day ✨</span>
+          </div>
+          <div class="anim-item delay-1">
+            <span class="cover-emoji">💌</span>
+          </div>
+          <h1 class="anim-item delay-2">Selamat Ulang Tahun, Vannes!</h1>
+          <p class="subtitle anim-item delay-3">
+            Aku bikin kartu kecil ini khusus buat kamu. Nyalain suaranya ya, terus geser pelan-pelan tiap halamannya.
+          </p>
+          <button class="btn-primary anim-item delay-4" type="button" onclick="mulaiCerita()">
+            Mulai Cerita Kita ✨
+          </button>
+        </section>
+
+        <!-- SLIDE 2: SURAT -->
+        <section class="slide align-top">
+          <div class="anim-item">
+            <span class="badge">Untuk Vannes</span>
+          </div>
+          <h2 class="anim-item delay-1">Sedikit Kata dari Asyraf</h2>
+          <div class="letter-box anim-item delay-2">
+            <p>Hai Vannes,</p>
+            <p>
+              Selamat ulang tahun ya! Dari sekian banyak hal yang terjadi, aku selalu bersyukur banget bisa kenal, ketemu, dan jalan bareng kamu sampai hari ini.
+            </p>
+            <p>
+              Terima kasih sudah selalu sabar, bikin hari-hariku jauh lebih seru, dan jadi alasan aku sering senyum sendiri. Di umur kamu yang baru ini, semoga kamu selalu dikelilingi hal-hal baik, sehat terus, dan semua mimpi yang lagi kamu kejar satu per satu tercapai.
+            </p>
+            <p>
+              Jangan lupa terus bahagia dan tetap jadi diri kamu yang paling aku sayang.
+            </p>
+            <div class="signature">— Asyraf</div>
+          </div>
+        </section>
+
+        <!-- SLIDE 3: GALERI FOTO GESER -->
+        <section class="slide">
+          <div class="anim-item">
+            <span class="badge">Momen Kita</span>
+          </div>
+          <h2 class="anim-item delay-1">Foto-Foto Favoritku</h2>
+
+          <div class="carousel-wrapper anim-item delay-2">
+            <div class="carousel-viewport" id="photoViewport">
+              <div class="carousel-track" id="photoTrack">
+
+                <!-- FOTO 1 -->
+                <div class="photo-item">
+                  <img src="foto1.jpg" data-placeholder="foto1.jpg" alt="Momen 1">
+                  <div class="photo-caption">Caption foto pertama di sini 💕</div>
+                  <div class="photo-date">Tulis tanggal / tempat</div>
+                </div>
+
+                <!-- FOTO 2 -->
+                <div class="photo-item">
+                  <img src="foto2.jpg" data-placeholder="foto2.jpg" alt="Momen 2">
+                  <div class="photo-caption">Momen paling seru bareng kamu ✨</div>
+                  <div class="photo-date">Tulis tanggal / tempat</div>
+                </div>
+
+                <!-- FOTO 3 -->
+                <div class="photo-item">
+                  <img src="foto3.jpg" data-placeholder="foto3.jpg" alt="Momen 3">
+                  <div class="photo-caption">Senyum favoritku selamanya 🥰</div>
+                  <div class="photo-date">Tulis tanggal / tempat</div>
+                </div>
+
+                <!-- FOTO 4 (Mau tambah foto lagi? Tinggal copy blok .photo-item ini) -->
+                <div class="photo-item">
+                  <img src="foto4.jpg" data-placeholder="foto4.jpg" alt="Momen 4">
+                  <div class="photo-caption">Masih banyak cerita yang mau kita bikin 🌹</div>
+                  <div class="photo-date">Tulis tanggal / tempat</div>
+                </div>
+
+              </div>
+            </div>
+
+            <div class="carousel-controls">
+              <button class="circle-btn" type="button" onclick="geserFoto(-1)" aria-label="Foto sebelumnya">‹</button>
+              <div class="photo-dots" id="photoDots"></div>
+              <button class="circle-btn" type="button" onclick="geserFoto(1)" aria-label="Foto berikutnya">›</button>
+            </div>
+            <div class="swipe-hint">Geser foto ke kiri/kanan atau tunggu otomatis berubah</div>
+          </div>
+        </section>
+
+        <!-- SLIDE 4: HAL YANG AKU SUKA & HARAPAN -->
+        <section class="slide">
+          <div class="anim-item">
+            <span class="badge">Doa & Apresiasi</span>
+          </div>
+          <h2 class="anim-item delay-1">3 Hal yang Selalu Aku Suka</h2>
+
+          <div class="wish-grid">
+            <div class="wish-card anim-item delay-2">
+              <div class="wish-icon">🌷</div>
+              <div>
+                <strong>Cara Kamu Peduli</strong>
+                <span>Hal-hal kecil yang selalu kamu ingat dan bikin aku ngerasa dihargai banget.</span>
+              </div>
+            </div>
+
+            <div class="wish-card anim-item delay-3">
+              <div class="wish-icon">☀️</div>
+              <div>
+                <strong>Energi & Tawa Kamu</strong>
+                <span>Hari seberat apa pun langsung terasa ringan kalau udah ngobrol atau ketawa bareng kamu.</span>
+              </div>
+            </div>
+
+            <div class="wish-card anim-item delay-4">
+              <div class="wish-icon">🌠</div>
+              <div>
+                <strong>Doa Terbaik Buat Kamu</strong>
+                <span>Semoga langkahmu tahun ini selalu dilancarkan dan hatimu selalu tenang.</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SLIDE 5: PENUTUP & TIUP LILIN -->
+        <section class="slide">
+          <div class="anim-item">
+            <span class="badge">Make a Wish</span>
+          </div>
+          <h2 class="anim-item delay-1">Satu Permintaan Buat Tahun Ini</h2>
+
+          <div class="cake-wrap anim-item delay-2">
+            <div class="candle">
+              <div class="flame" id="flame"></div>
+              <div class="smoke" id="smoke">💨</div>
+            </div>
+            <div class="cake-top"></div>
+            <div class="cake-bottom"></div>
+            <div class="cake-plate"></div>
+          </div>
+
+          <p class="subtitle anim-item delay-3" id="wishMessage">
+            Tutup mata sebentar, ucapkan doa paling manis dalam hati, lalu klik tombol di bawah buat tiup lilinnya.
+          </p>
+
+          <button class="btn-primary anim-item delay-4" id="btnTiup" type="button" onclick="tiupLilin()">
+            Tiup Lilin & Rayakan 🎂
+          </button>
+        </section>
+
+      </div>
+    </div>
+
+    <!-- Navigasi Pindah Slide -->
+    <nav class="nav-bar" aria-label="Navigasi slide">
+      <button class="nav-btn" id="btnPrev" type="button" onclick="pindahSlide(-1)">← Kembali</button>
+      <div class="slide-dots" id="slideDots"></div>
+      <button class="nav-btn" id="btnNext" type="button" onclick="pindahSlide(1)">Lanjut →</button>
+    </nav>
+  </main>
+
+  <script>
+    // ========= 1. SLIDE UTAMA =========
+    const slidesTrack = document.getElementById('slidesTrack');
+    const slides = document.querySelectorAll('.slide');
+    const slideDotsWrap = document.getElementById('slideDots');
+    const btnPrev = document.getElementById('btnPrev');
+    const btnNext = document.getElementById('btnNext');
+    const progressBar = document.getElementById('progressBar');
+
+    let currentSlide = 0;
+    const totalSlides = slides.length;
+
+    // Buat titik indikator slide utama secara otomatis
+    slides.forEach((_, idx) => {
+      const dot = document.createElement('button');
+      dot.type = 'button';
+      dot.className = 'slide-dot' + (idx === 0 ? ' active' : '');
+      dot.setAttribute('aria-label', 'Ke slide ' + (idx + 1));
+      dot.addEventListener('click', () => goToSlide(idx));
+      slideDotsWrap.appendChild(dot);
+    });
+
+    function goToSlide(index) {
+      currentSlide = Math.max(0, Math.min(index, totalSlides - 1));
+      slidesTrack.style.transform = `translateX(-${currentSlide * 100}%)`;
+
+      slides.forEach((s, i) => s.classList.toggle('active', i === currentSlide));
+      document.querySelectorAll('.slide-dot').forEach((d, i) => d.classList.toggle('active', i === currentSlide));
+
+      btnPrev.disabled = currentSlide === 0;
+      btnNext.disabled = currentSlide === totalSlides - 1;
+      progressBar.style.width = `${((currentSlide + 1) / totalSlides) * 100}%`;
+
+      // Nyalakan auto-slide foto hanya saat berada di slide galeri (slide ke-3 / indeks 2)
+      if (currentSlide === 2) {
+        startAutoPhoto();
+      } else {
+        stopAutoPhoto();
+      }
+    }
+
+    function pindahSlide(step) {
+      goToSlide(currentSlide + step);
+    }
+
+    // Dukungan keyboard kiri/kanan
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') pindahSlide(1);
+      if (e.key === 'ArrowLeft') pindahSlide(-1);
+    });
+
+    // Dukungan swipe HP untuk pindah slide utama
+    const slidesViewport = document.getElementById('slidesViewport');
+    let touchStartX = 0;
+    let touchStartY = 0;
+
+    slidesViewport.addEventListener('touchstart', (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+      touchStartY = e.changedTouches[0].screenY;
+    }, { passive: true });
+
+    slidesViewport.addEventListener('touchend', (e) => {
+      const dx = e.changedTouches[0].screenX - touchStartX;
+      const dy = e.changedTouches[0].screenY - touchStartY;
+      if (Math.abs(dx) > 55 && Math.abs(dy) < 60) {
+        if (dx < 0) pindahSlide(1);
+        else pindahSlide(-1);
+      }
+    }, { passive: true });
+
+    // ========= 2. MUSIK (COMING UP ROSES) =========
+    const audio = document.getElementById('bgMusic');
+    const musicBtn = document.getElementById('musicBtn');
+    const musicLabel = document.getElementById('musicLabel');
+
+    function playMusic() {
+      audio.play().catch(() => {
+        musicBtn.classList.remove('playing');
+        musicLabel.textContent = 'Putar Lagu';
+      });
+    }
+
+    function toggleMusic() {
+      if (audio.paused) {
+        playMusic();
+      } else {
+        audio.pause();
+      }
+    }
+
+    audio.addEventListener('play', () => {
+      musicBtn.classList.add('playing');
+      musicLabel.textContent = 'Coming Up Roses';
+    });
+
+    audio.addEventListener('pause', () => {
+      musicBtn.classList.remove('playing');
+      musicLabel.textContent = 'Putar Lagu';
+    });
+
+    function mulaiCerita() {
+      playMusic();
+      burstConfetti(70);
+      goToSlide(1);
+    }
+
+    // ========= 3. GALERI FOTO GESER =========
+    const photoTrack = document.getElementById('photoTrack');
+    const photoItems = document.querySelectorAll('.photo-item');
+    const photoDotsWrap = document.getElementById('photoDots');
+    const photoViewport = document.getElementById('photoViewport');
+
+    let currentPhoto = 0;
+    const totalPhotos = photoItems.length;
+    let photoTimer = null;
+
+    // Placeholder otomatis jika file foto belum ditaruh di folder
+    document.querySelectorAll('.photo-item img').forEach((img) => {
+      img.addEventListener('error', () => {
+        const name = img.getAttribute('data-placeholder') || 'foto.jpg';
+        const svg = `
+          <svg xmlns="http://www.w3.org/2000/svg" width="600" height="420">
+            <defs>
+              <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#ffd6e0"/>
+                <stop offset="100%" stop-color="#d8ccff"/>
+              </linearGradient>
+            </defs>
+            <rect width="100%" height="100%" fill="url(#g)"/>
+            <text x="50%" y="46%" dominant-baseline="middle" text-anchor="middle" fill="#6b3e66" font-family="sans-serif" font-size="24" font-weight="bold">Tempat Foto Kamu</text>
+            <text x="50%" y="56%" dominant-baseline="middle" text-anchor="middle" fill="#7a5980" font-family="sans-serif" font-size="16">Simpan file ${name} di folder yang sama</text>
+          </svg>`;
+        img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+      }, { once: true });
+    });
+
+    // Buat titik indikator foto
+    photoItems.forEach((_, idx) => {
+      const dot = document.createElement('button');
+      dot.type = 'button';
+      dot.className = 'photo-dot' + (idx === 0 ? ' active' : '');
+      dot.setAttribute('aria-label', 'Foto ' + (idx + 1));
+      dot.addEventListener('click', () => {
+        goToPhoto(idx);
+        restartAutoPhoto();
+      });
+      photoDotsWrap.appendChild(dot);
+    });
+
+    function goToPhoto(idx) {
+      currentPhoto = (idx + totalPhotos) % totalPhotos;
+      photoTrack.style.transform = `translateX(-${currentPhoto * 100}%)`;
+      document.querySelectorAll('.photo-dot').forEach((d, i) => d.classList.toggle('active', i === currentPhoto));
+    }
+
+    function geserFoto(step) {
+      goToPhoto(currentPhoto + step);
+      restartAutoPhoto();
+    }
+
+    function startAutoPhoto() {
+      stopAutoPhoto();
+      photoTimer = setInterval(() => goToPhoto(currentPhoto + 1), 4000);
+    }
+
+    function stopAutoPhoto() {
+      if (photoTimer) {
+        clearInterval(photoTimer);
+        photoTimer = null;
+      }
+    }
+
+    function restartAutoPhoto() {
+      if (currentSlide === 2) startAutoPhoto();
+    }
+
+    // Swipe khusus di area foto (tidak ikut menggeser slide utama)
+    let pStartX = 0;
+    let pStartY = 0;
+    photoViewport.addEventListener('touchstart', (e) => {
+      e.stopPropagation();
+      pStartX = e.changedTouches[0].screenX;
+      pStartY = e.changedTouches[0].screenY;
+      stopAutoPhoto();
+    }, { passive: true });
+
+    photoViewport.addEventListener('touchend', (e) => {
+      e.stopPropagation();
+      const dx = e.changedTouches[0].screenX - pStartX;
+      const dy = e.changedTouches[0].screenY - pStartY;
+      if (Math.abs(dx) > 40 && Math.abs(dy) < 60) {
+        if (dx < 0) goToPhoto(currentPhoto + 1);
+        else goToPhoto(currentPhoto - 1);
+      }
+      restartAutoPhoto();
+    }, { passive: true });
+
+    // ========= 4. TIUP LILIN & KONFETI =========
+    let lilinMati = false;
+    function tiupLilin() {
+      const flame = document.getElementById('flame');
+      const smoke = document.getElementById('smoke');
+      const msg = document.getElementById('wishMessage');
+      const btn = document.getElementById('btnTiup');
+
+      if (!lilinMati) {
+        flame.classList.add('extinguished');
+        smoke.classList.remove('show');
+        void smoke.offsetWidth;
+        smoke.classList.add('show');
+        msg.textContent = 'Yeay! Semoga semua harapan & doa kamu hari ini benar-benar jadi kenyataan. Happy birthday, Vannes! 💕';
+        btn.textContent = 'Rayakan Lagi 🎉';
+        lilinMati = true;
+      }
+      burstConfetti(140);
+    }
+
+    // Engine Konfeti
+    const canvas = document.getElementById('confetti-canvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+    let animId = null;
+    const confettiColors = ['#ff4d8d', '#ff9ebb', '#ffd166', '#6c63ff', '#06d6a0', '#ffffff'];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function burstConfetti(count) {
+      for (let i = 0; i < count; i++) {
+        particles.push({
+          x: canvas.width * 0.5 + (Math.random() - 0.5) * 180,
+          y: canvas.height * 0.45 + (Math.random() - 0.5) * 60,
+          vx: (Math.random() - 0.5) * 12,
+          vy: -(Math.random() * 11 + 4),
+          size: Math.random() * 7 + 4,
+          color: confettiColors[Math.floor(Math.random() * confettiColors.length)],
+          rotation: Math.random() * 360,
+          rotSpeed: (Math.random() - 0.5) * 12,
+          alpha: 1,
+          gravity: 0.25 + Math.random() * 0.1
+        });
+      }
+      if (!animId) updateConfetti();
+    }
+
+    function updateConfetti() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles = particles.filter((p) => p.alpha > 0.02 && p.y < canvas.height + 30);
+
+      particles.forEach((p) => {
+        p.vy += p.gravity;
+        p.x += p.vx;
+        p.y += p.vy;
+        p.rotation += p.rotSpeed;
+        p.alpha -= 0.008;
+
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate((p.rotation * Math.PI) / 180);
+        ctx.globalAlpha = Math.max(p.alpha, 0);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+        ctx.restore();
+      });
+
+      if (particles.length > 0) {
+        animId = requestAnimationFrame(updateConfetti);
+      } else {
+        animId = null;
+      }
+    }
+
+    // ========= 5. PARTIKEL HATI/SPARKLE LATAR =========
+    const ambientLayer = document.getElementById('ambientLayer');
+    const symbols = ['✦', '♡', '•', '✧'];
+    for (let i = 0; i < 20; i++) {
+      const el = document.createElement('span');
+      el.className = 'floating-dot';
+      el.textContent = symbols[i % symbols.length];
+      el.style.left = Math.random() * 100 + '%';
+      el.style.fontSize = (Math.random() * 14 + 10) + 'px';
+      el.style.animationDuration = (Math.random() * 9 + 10) + 's';
+      el.style.animationDelay = (Math.random() * -18) + 's';
+      ambientLayer.appendChild(el);
+    }
+
+    // Inisialisasi status tombol navigasi
+    goToSlide(0);
+  </script>
+</body>
+</html>
